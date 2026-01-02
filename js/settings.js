@@ -72,16 +72,17 @@ export async function renderSettings() {
 
                     <div class="form-group">
                         <label for="company-logo">Company Logo</label>
-                        <div class="logo-upload-area">
+                        <div class="logo-upload-area" id="logo-drop-zone" ondrop="handleLogoDrop(event)" ondragover="handleLogoDragOver(event)" ondragleave="handleLogoDragLeave(event)" onclick="handleLogoAreaClick(event)">
                             ${currentSettings.company.logo ? `
-                                <div class="logo-preview">
-                                    <img src="${currentSettings.company.logo}" alt="Company Logo" />
-                                    <button class="btn-remove-logo" onclick="removeCompanyLogo()">✕ Remove</button>
+                                <div class="logo-preview" id="logo-preview">
+                                    <img src="${currentSettings.company.logo}" alt="Company Logo" id="logo-preview-img" />
+                                    <button class="btn-remove-logo" onclick="event.stopPropagation(); removeCompanyLogo()">✕ Remove</button>
                                 </div>
                             ` : `
-                                <div class="logo-placeholder">
+                                <div class="logo-placeholder" id="logo-placeholder">
                                     <span>📷</span>
-                                    <p>No logo uploaded</p>
+                                    <p>Drag & drop your logo here</p>
+                                    <p style="font-size: 14px; color: #94a3b8; margin-top: 8px;">or click to browse</p>
                                 </div>
                             `}
                             <input
@@ -91,7 +92,7 @@ export async function renderSettings() {
                                 style="display: none;"
                                 onchange="handleLogoUpload(event)"
                             />
-                            <button class="btn-upload" onclick="$('#company-logo').click()">
+                            <button class="btn-upload" onclick="$('#company-logo').click()" style="${currentSettings.company.logo ? 'display: none;' : ''}">
                                 📁 Choose Logo File
                             </button>
                             <p class="help-text">Recommended: PNG or SVG, max 2MB, transparent background</p>
@@ -387,26 +388,106 @@ function updateColorPreview(colorType, color) {
     }
 }
 
+window.handleLogoAreaClick = function(event) {
+    // Don't trigger if clicking on remove button or if logo already exists
+    if (event.target.classList.contains('btn-remove-logo')) return;
+    if (currentSettings.company.logo) return;
+
+    const fileInput = $('#company-logo');
+    if (fileInput) fileInput.click();
+};
+
 window.handleLogoUpload = function(event) {
     const file = event.target.files[0];
     if (!file) return;
+    processLogoFile(file);
+};
 
+window.handleLogoDrop = function(event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const dropZone = $('#logo-drop-zone');
+    if (dropZone) dropZone.classList.remove('drag-over');
+
+    const file = event.dataTransfer.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+        alert('Please drop an image file (PNG, JPG, SVG, etc.)');
+        return;
+    }
+
+    processLogoFile(file);
+};
+
+window.handleLogoDragOver = function(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    const dropZone = $('#logo-drop-zone');
+    if (dropZone) dropZone.classList.add('drag-over');
+};
+
+window.handleLogoDragLeave = function(event) {
+    event.preventDefault();
+    const dropZone = $('#logo-drop-zone');
+    if (dropZone) dropZone.classList.remove('drag-over');
+};
+
+function processLogoFile(file) {
     if (file.size > 2 * 1024 * 1024) {
         alert('Logo file is too large. Maximum size is 2MB.');
         return;
     }
 
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = async function(e) {
         currentSettings.company.logo = e.target.result;
-        renderSettings(); // Re-render to show logo
+
+        // Update preview without full re-render
+        const placeholder = $('#logo-placeholder');
+        const uploadBtn = document.querySelector('.logo-upload-area .btn-upload');
+        const dropZone = $('#logo-drop-zone');
+
+        if (placeholder) {
+            placeholder.remove();
+        }
+
+        if (uploadBtn) {
+            uploadBtn.style.display = 'none';
+        }
+
+        // Create or update preview
+        let preview = $('#logo-preview');
+        if (!preview) {
+            preview = document.createElement('div');
+            preview.className = 'logo-preview';
+            preview.id = 'logo-preview';
+            dropZone.insertBefore(preview, dropZone.firstChild);
+        }
+
+        preview.innerHTML = `
+            <img src="${e.target.result}" alt="Company Logo" id="logo-preview-img" />
+            <button class="btn-remove-logo" onclick="removeCompanyLogo()">✕ Remove</button>
+        `;
+
+        alert('✓ Logo uploaded! Click "Save All Settings" to save permanently.');
     };
     reader.readAsDataURL(file);
-};
+}
 
-window.removeCompanyLogo = function() {
+window.removeCompanyLogo = async function() {
+    if (!confirm('Remove company logo?')) return;
+
     currentSettings.company.logo = '';
+
+    const store = await readStore();
+    store.appSettings.company.logo = '';
+    await writeStore(store);
+
+    // Re-render to show placeholder
     renderSettings();
+    alert('Logo removed.');
 };
 
 window.saveAllSettings = async function() {
