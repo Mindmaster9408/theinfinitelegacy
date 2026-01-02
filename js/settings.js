@@ -201,6 +201,41 @@ export async function renderSettings() {
                             </label>
                         </div>
                     </div>
+
+                    <div class="template-actions-section">
+                        <h4>Template Management</h4>
+                        <p class="help-text">Download your current template as HTML, edit it, and upload the modified version</p>
+
+                        <div class="template-buttons">
+                            <button class="btn-preview-template" onclick="previewReportTemplate('basis')">
+                                👁️ Preview BASIS™ Template
+                            </button>
+                            <button class="btn-download-template" onclick="downloadReportTemplate('basis')">
+                                📥 Download BASIS™ Template (HTML)
+                            </button>
+                            <div class="upload-template-wrapper">
+                                <input type="file" id="upload-basis-template" accept=".html" style="display: none;" onchange="uploadReportTemplate(event, 'basis')" />
+                                <button class="btn-upload-template" onclick="$('#upload-basis-template').click()">
+                                    📤 Upload Modified BASIS™ Template
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="template-buttons" style="margin-top: 20px;">
+                            <button class="btn-preview-template" onclick="previewReportTemplate('progress')">
+                                👁️ Preview Progress Template
+                            </button>
+                            <button class="btn-download-template" onclick="downloadReportTemplate('progress')">
+                                📥 Download Progress Template (HTML)
+                            </button>
+                            <div class="upload-template-wrapper">
+                                <input type="file" id="upload-progress-template" accept=".html" style="display: none;" onchange="uploadReportTemplate(event, 'progress')" />
+                                <button class="btn-upload-template" onclick="$('#upload-progress-template').click()">
+                                    📤 Upload Modified Progress Template
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Branding & Colors Tab -->
@@ -441,3 +476,293 @@ window.resetToDefaults = function() {
     alert('Settings reset to defaults. Click "Save All Settings" to apply.');
 };
 
+// Template management functions - temporary file to append to settings.js
+
+// ===== REPORT TEMPLATE MANAGEMENT =====
+
+window.previewReportTemplate = async function(templateType) {
+    const store = await readStore();
+    const settings = store.appSettings || currentSettings;
+
+    // Check if custom template exists
+    const customTemplate = settings.reportTemplates[templateType === 'basis' ? 'basisReport' : 'progressReport'].customTemplate;
+
+    if (customTemplate) {
+        // Preview custom template
+        const previewWindow = window.open('', '_blank');
+        previewWindow.document.write(customTemplate);
+        previewWindow.document.close();
+    } else {
+        // Generate default template preview
+        const template = generateDefaultTemplate(templateType, settings);
+        const previewWindow = window.open('', '_blank');
+        previewWindow.document.write(template);
+        previewWindow.document.close();
+    }
+};
+
+window.downloadReportTemplate = async function(templateType) {
+    const store = await readStore();
+    const settings = store.appSettings || currentSettings;
+
+    // Check if custom template exists, otherwise generate default
+    let template;
+    const customTemplate = settings.reportTemplates[templateType === 'basis' ? 'basisReport' : 'progressReport'].customTemplate;
+
+    if (customTemplate) {
+        template = customTemplate;
+    } else {
+        template = generateDefaultTemplate(templateType, settings);
+    }
+
+    // Download as HTML file
+    const blob = new Blob([template], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${templateType}-report-template.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    alert(`✓ Template downloaded as ${templateType}-report-template.html\n\nYou can now edit this HTML file and upload it back.`);
+};
+
+window.uploadReportTemplate = async function(event, templateType) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!file.name.endsWith('.html')) {
+        alert('Please upload an HTML file (.html)');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+        const templateContent = e.target.result;
+
+        // Validate it's HTML
+        if (!templateContent.includes('<html') && !templateContent.includes('<HTML')) {
+            alert('Invalid HTML template. Please ensure the file contains valid HTML.');
+            return;
+        }
+
+        const store = await readStore();
+
+        // Save custom template
+        const reportKey = templateType === 'basis' ? 'basisReport' : 'progressReport';
+        store.appSettings.reportTemplates[reportKey].customTemplate = templateContent;
+
+        await writeStore(store);
+        currentSettings = store.appSettings;
+
+        alert(`✓ Custom ${templateType} template uploaded successfully!\n\nYour custom template will now be used for all ${templateType} reports.`);
+    };
+
+    reader.readAsText(file);
+};
+
+function generateDefaultTemplate(templateType, settings) {
+    const company = settings.company;
+    const template = settings.reportTemplates[templateType === 'basis' ? 'basisReport' : 'progressReport'];
+
+    const currentYear = new Date().getFullYear();
+    const headerText = template.headerText;
+    const footerText = template.footerText
+        .replace('{year}', currentYear)
+        .replace('{companyName}', company.name)
+        .replace('{coachName}', '[Coach Name]');
+
+    if (templateType === 'basis') {
+        return generateBASISTemplate(headerText, footerText, company, template);
+    } else {
+        return generateProgressTemplate(headerText, footerText, company, template);
+    }
+}
+
+function generateBASISTemplate(headerText, footerText, company, template) {
+    const primaryColor = company.primaryColor || '#3b82f6';
+    const secondaryColor = company.secondaryColor || '#8b5cf6';
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${headerText}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 3px solid ${primaryColor};
+            margin-bottom: 40px;
+        }
+        .logo { max-width: 200px; margin-bottom: 20px; }
+        h1 { color: ${primaryColor}; font-size: 36px; margin-bottom: 10px; }
+        .subtitle { color: #64748b; font-size: 18px; }
+        .report-date {
+            text-align: right;
+            color: #64748b;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .coach-info {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .client-info {
+            background: linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+        }
+        .section { margin-bottom: 40px; }
+        .section-title {
+            color: ${primaryColor};
+            font-size: 24px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .basis-code {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .basis-letter {
+            background: linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%);
+            color: white;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 700;
+            border-radius: 12px;
+        }
+        .description {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .gauge-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .gauge-item {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 2px solid #e2e8f0;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        ${company.logo ? `<img src="${company.logo}" alt="${company.name}" class="logo" />` : ''}
+        <h1>${headerText}</h1>
+        <div class="subtitle">Comprehensive Assessment Report</div>
+    </div>
+
+    ${template.includeDate ? '<div class="report-date">Date: [Report Date]</div>' : ''}
+
+    ${template.includeCoachName ? `<div class="coach-info"><strong>Coach:</strong> [Coach Name]</div>` : ''}
+
+    <div class="client-info">
+        <div style="font-size: 28px; font-weight: 700;">[Client Name]</div>
+        <div>Email: [Client Email] | Phone: [Client Phone]</div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">BASIS™ Code</h2>
+        <div class="basis-code">
+            <div class="basis-letter">B</div>
+            <div class="basis-letter">E</div>
+            <div class="basis-letter">S</div>
+            <div class="basis-letter">T</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">Assessment Scores</h2>
+        <div class="gauge-section">
+            <div class="gauge-item">
+                <div>Positive Psycho-social</div>
+                <div style="font-size: 32px; font-weight: 700;">[Score]</div>
+            </div>
+            <div class="gauge-item">
+                <div>Emotional Functioning</div>
+                <div style="font-size: 32px; font-weight: 700;">[Score]</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">${footerText}</div>
+</body>
+</html>`;
+}
+
+function generateProgressTemplate(headerText, footerText, company, template) {
+    const secondaryColor = company.secondaryColor || '#8b5cf6';
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>${headerText}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 3px solid ${secondaryColor};
+            margin-bottom: 40px;
+        }
+        h1 { color: ${secondaryColor}; }
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 2px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        ${company.logo ? `<img src="${company.logo}" style="max-width: 200px;" />` : ''}
+        <h1>${headerText}</h1>
+    </div>
+    <div class="footer">${footerText}</div>
+</body>
+</html>`;
+}

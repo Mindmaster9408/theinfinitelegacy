@@ -404,3 +404,89 @@
         flex-direction: column;
     }
 }
+
+/* Template Actions Section */
+.template-actions-section {
+    background: #fffbeb;
+    border: 2px solid #fbbf24;
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 30px;
+}
+
+.template-actions-section h4 {
+    color: #92400e;
+    margin-bottom: 12px;
+}
+
+.template-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-preview-template,
+.btn-download-template,
+.btn-upload-template {
+    flex: 1;
+    min-width: 200px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-preview-template {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+}
+
+.btn-preview-template:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+
+.btn-download-template {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.btn-download-template:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+}
+
+.btn-upload-template {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    color: white;
+}
+
+.btn-upload-template:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(139, 92, 246, 0.3);
+}
+
+.upload-template-wrapper {
+    flex: 1;
+    min-width: 200px;
+}
+
+@media (max-width: 768px) {
+    .template-buttons {
+        flex-direction: column;
+    }
+    
+    .btn-preview-template,
+    .btn-download-template,
+    .btn-upload-template {
+        width: 100%;
+        min-width: auto;
+    }
+    
+    .upload-template-wrapper {
+        width: 100%;
+    }
+}
