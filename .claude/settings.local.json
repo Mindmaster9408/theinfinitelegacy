@@ -17,7 +17,8 @@
       "Bash(del temp-mlnp-code.txt temp-mlnp-helpers.txt temp-mlnp-styles.txt)",
       "Bash(git init:*)",
       "Bash(git config:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ]
   }
 }

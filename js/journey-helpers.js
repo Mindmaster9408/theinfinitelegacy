@@ -1055,15 +1055,15 @@ window.saveMLNP = async function() {
 window.completeMLNP = async function() {
     await saveMLNP();
 
-    // Mark step 9 complete
-    if (!currentClient.journeyProgress.completedSteps.includes(9)) {
-        currentClient.journeyProgress.completedSteps.push(9);
+    // Mark step 10 complete
+    if (!currentClient.journeyProgress.completedSteps.includes(10)) {
+        currentClient.journeyProgress.completedSteps.push(10);
     }
-    currentClient.journeyProgress.currentStep = 10;
-    currentClient.journeyProgress.stepCompletionDates[9] = new Date().toISOString();
+    currentClient.journeyProgress.currentStep = 11;
+    currentClient.journeyProgress.stepCompletionDates[10] = new Date().toISOString();
 
     await saveClient(currentClient);
-    alert('✓ Step 9 completed! Moving to Step 10 (Reassess)...');
+    alert('✓ Step 10 completed! Moving to Step 11 (Reassess)...');
 
     // Return to journey tracker
     import('./journey-ui.js').then(module => {

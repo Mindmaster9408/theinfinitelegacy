@@ -38,9 +38,13 @@ export async function openClient(clientId, options = {}) {
     // Update sidebar with client info
     const sidebarInfo = $('#client-sidebar-info');
     if(sidebarInfo) {
+        const photoHtml = client.photo ?
+            `<img src="${client.photo}" alt="${escapeHtml(client.name)}" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px; display: block; border: 3px solid #3b82f6;" />` :
+            `<div class="client-photo" style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: 700; margin: 0 auto 16px;">${(client.name || '')[0] || 'P'}</div>`;
+
         sidebarInfo.innerHTML = `
             <a href="#" id="back-to-tower" style="display: block; margin-bottom: 16px; color: #3b82f6; text-decoration: none;">← Back to Control Tower</a>
-            <div class="client-photo" style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: 700; margin: 0 auto 16px;">${(client.name || '')[0] || 'P'}</div>
+            ${photoHtml}
             <div class="client-name-large" style="font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 8px;">${escapeHtml(client.name)}</div>
             <div class="client-dream" style="font-size: 14px; color: #64748b; text-align: center;">${client.dream ? escapeHtml(client.dream) : 'No dream set yet'}</div>
         `;
@@ -78,6 +82,19 @@ export async function openClient(clientId, options = {}) {
         <div id="client-details" class="client-panel">
             <h3>Client Details</h3>
             <div class="details-form">
+                <div class="form-group" style="text-align: center; margin-bottom: 24px;">
+                    <label>Client Photo</label>
+                    <div class="client-photo-upload">
+                        ${client.photo ? `
+                            <img src="${client.photo}" id="client-photo-preview" alt="Client" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin: 12px auto; display: block; border: 3px solid #3b82f6;" />
+                            <button type="button" class="btn-remove-photo" onclick="removeClientPhoto('${client.id}')">✕ Remove Photo</button>
+                        ` : `
+                            <div id="client-photo-preview" style="width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; margin: 12px auto;">${(client.name || '')[0] || 'P'}</div>
+                        `}
+                        <input type="file" id="client-photo-input" accept="image/*" style="display: none;" onchange="handleClientPhotoUpload(event, '${client.id}')" />
+                        <button type="button" class="btn-upload-photo" onclick="$('#client-photo-input').click()">📷 Upload Photo</button>
+                    </div>
+                </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label>First Name</label>
@@ -108,7 +125,12 @@ export async function openClient(clientId, options = {}) {
                     </div>
                     <div class="form-group">
                         <label>Status</label>
-                        <input type="text" id="detail-status" value="${escapeHtml(client.status || 'Active')}" placeholder="Active">
+                        <select id="detail-status">
+                            <option value="Active" ${(client.status || 'Active') === 'Active' ? 'selected' : ''}>Active</option>
+                            <option value="Archived" ${client.status === 'Archived' ? 'selected' : ''}>Archived</option>
+                            <option value="On Hold" ${client.status === 'On Hold' ? 'selected' : ''}>On Hold</option>
+                            <option value="Completed" ${client.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                        </select>
                     </div>
                 </div>
                 <div class="form-group">
@@ -296,3 +318,50 @@ function switchToView(viewName) {
         renderDashboard();
     }
 }
+// Client Photo Upload Functions
+window.handleClientPhotoUpload = async function(event, clientId) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert('Photo file is too large. Maximum size is 5MB.');
+        return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+        alert('Please select a valid image file.');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+        const store = await readStore();
+        const client = store.clients.find(c => c.id === clientId);
+        if (!client) return;
+
+        client.photo = e.target.result;
+        await saveClient(client);
+
+        // Reload client view
+        openClient(clientId);
+        alert('✓ Client photo uploaded successfully!');
+    };
+    reader.readAsDataURL(file);
+};
+
+window.removeClientPhoto = async function(clientId) {
+    if (!confirm('Are you sure you want to remove this client\'s photo?')) {
+        return;
+    }
+
+    const store = await readStore();
+    const client = store.clients.find(c => c.id === clientId);
+    if (!client) return;
+
+    client.photo = '';
+    await saveClient(client);
+
+    // Reload client view
+    openClient(clientId);
+    alert('✓ Client photo removed.');
+};

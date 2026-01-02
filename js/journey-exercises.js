@@ -30,33 +30,36 @@ export function renderExercise(client, stepNumber, containerId) {
             renderAssessments(client, container);
             break;
         case 7:
-            renderDashboardReview(client, container);
+            renderCockpitReview(client, container);
             break;
         case 8:
-            renderPsychoeducation(client, container);
+            renderPDD(client, container);
             break;
         case 9:
-            renderMLNP(client, container);
+            renderPsychoeducation(client, container);
             break;
         case 10:
-            renderReassess(client, container);
+            renderMLNP(client, container);
             break;
         case 11:
-            renderRevisit(client, container);
+            renderReassess(client, container);
             break;
         case 12:
-            renderDreamSpot(client, container);
+            renderRevisit(client, container);
             break;
         case 13:
-            renderValuesBeliefs(client, container);
+            renderDreamSpot(client, container);
             break;
         case 14:
-            renderSuccessTraits(client, container);
+            renderValuesBeliefs(client, container);
             break;
         case 15:
-            renderCuriosityPassionPurpose(client, container);
+            renderSuccessTraits(client, container);
             break;
         case 16:
+            renderCuriosityPassionPurpose(client, container);
+            break;
+        case 17:
             renderCreativityFlow(client, container);
             break;
         default:
@@ -1737,12 +1740,16 @@ function renderAssessments(client, container) {
     }, 100);
 }
 
-function renderDashboardReview(client, container) {
-    renderPlaceholder(container, 7, '🎛️ The Dashboard', 'Review your personal metrics and progress');
+function renderCockpitReview(client, container) {
+    renderPlaceholder(container, 7, '🎛️ The Cockpit', 'Your personal flight control center and metrics dashboard');
+}
+
+function renderPDD(client, container) {
+    renderPlaceholder(container, 8, '⚙️ Personal Driving Dynamics (PDD)', 'Understand your core motivators and behavioral drivers');
 }
 
 function renderPsychoeducation(client, container) {
-    renderPlaceholder(container, 8, '🧠 Psychoeducation', 'Learn the neuroscience behind behavior and change');
+    renderPlaceholder(container, 9, '🧠 Psychoeducation', 'Learn the neuroscience behind behavior and change');
 }
 
 function renderMLNP(client, container) {
@@ -2009,31 +2016,31 @@ function renderMLNP(client, container) {
 
 
 function renderReassess(client, container) {
-    renderPlaceholder(container, 10, '🔄 Reassess', 'Re-evaluate progress and adjust course');
+    renderPlaceholder(container, 11, '🔄 Reassess', 'Re-evaluate progress and adjust course');
 }
 
 function renderRevisit(client, container) {
-    renderPlaceholder(container, 11, '↩️ Revisit', 'Review and refine previous work');
+    renderPlaceholder(container, 12, '↩️ Revisit', 'Review and refine previous work');
 }
 
 function renderDreamSpot(client, container) {
-    renderPlaceholder(container, 12, '💭 The Dream-Spot', 'Discover the intersection of passion, skill, and purpose');
+    renderPlaceholder(container, 13, '💭 The Dream-Spot', 'Discover the intersection of passion, skill, and purpose');
 }
 
 function renderValuesBeliefs(client, container) {
-    renderPlaceholder(container, 13, '⚖️ Values & Beliefs', 'Clarify core values and empowering beliefs');
+    renderPlaceholder(container, 14, '⚖️ Values & Beliefs', 'Clarify core values and empowering beliefs');
 }
 
 function renderSuccessTraits(client, container) {
-    renderPlaceholder(container, 14, '⛰️ Success Traits', 'Identify and develop traits for success');
+    renderPlaceholder(container, 15, '⛰️ Success Traits', 'Identify and develop traits for success');
 }
 
 function renderCuriosityPassionPurpose(client, container) {
-    renderPlaceholder(container, 15, '🎯 Curiosity, Passion, Purpose', 'Integrate the three drivers of fulfillment');
+    renderPlaceholder(container, 16, '🎯 Curiosity, Passion, Purpose', 'Integrate the three drivers of fulfillment');
 }
 
 function renderCreativityFlow(client, container) {
-    renderPlaceholder(container, 16, '⚡ Creativity and Flow', 'Unlock creative potential and enter flow states');
+    renderPlaceholder(container, 17, '⚡ Creativity and Flow', 'Unlock creative potential and enter flow states');
 }
 
 // Generic placeholder for exercises not yet specified

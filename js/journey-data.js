@@ -8,12 +8,12 @@ export const JOURNEY_PHASES = {
     phase2: {
         name: 'Phase 2',
         color: '#8b5cf6',
-        steps: [7, 8, 9, 10, 11]
+        steps: [7, 8, 9, 10, 11, 12]
     },
     phase3: {
         name: 'Phase 3',
         color: '#ec4899',
-        steps: [12, 13, 14, 15, 16]
+        steps: [13, 14, 15, 16, 17]
     }
 };
 
@@ -22,38 +22,38 @@ export const JOURNEY_STEPS = {
         title: '4 Quadrant Exercise',
         icon: '➕',
         phase: 'phase1',
-        description: 'Explore the four key areas of your life',
+        description: 'Discover what drives and challenges you',
         whyMatters: [
-            'Provides holistic view of current state',
-            'Identifies imbalances and gaps',
-            'Creates foundation for transformation'
+            'Creates clarity on current situation',
+            'Identifies pain points and dreams',
+            'Establishes coaching foundation'
         ]
     },
     2: {
         title: 'Present-Gap-Future',
-        icon: '🌉',
+        icon: '🎯',
         phase: 'phase1',
-        description: 'Bridge the gap between where you are and where you want to be',
+        description: 'Map the gap between where you are and where you want to be',
         whyMatters: [
-            'Clarifies current reality vs. desired future',
-            'Identifies specific gaps to address',
-            'Creates actionable roadmap'
+            'Defines current reality clearly',
+            'Identifies the gap to bridge',
+            'Creates motivating vision of future'
         ]
     },
     3: {
         title: 'Flight Plan',
         icon: '✈️',
         phase: 'phase1',
-        description: 'Create your personalized transformation roadmap',
+        description: 'Create your action plan and milestones',
         whyMatters: [
-            'Defines clear destination and milestones',
-            'Establishes timeline and checkpoints',
-            'Provides navigation for the journey'
+            'Breaks down big goals into steps',
+            'Creates accountability structure',
+            'Provides clear next actions'
         ]
     },
     4: {
         title: 'Deep Dive',
-        icon: '🤿',
+        icon: '🔍',
         phase: 'phase1',
         description: 'Explore underlying patterns and root causes',
         whyMatters: [
@@ -85,10 +85,10 @@ export const JOURNEY_STEPS = {
         ]
     },
     7: {
-        title: 'The Dashboard',
+        title: 'The Cockpit',
         icon: '🎛️',
         phase: 'phase2',
-        description: 'Review your personal metrics and progress',
+        description: 'Your personal flight control center and metrics dashboard',
         whyMatters: [
             'Visualizes all key metrics in one place',
             'Tracks progress over time',
@@ -96,6 +96,17 @@ export const JOURNEY_STEPS = {
         ]
     },
     8: {
+        title: 'Personal Driving Dynamics (PDD)',
+        icon: '⚙️',
+        phase: 'phase2',
+        description: 'Understand your core motivators and behavioral drivers',
+        whyMatters: [
+            'Reveals what truly motivates you',
+            'Identifies your driving forces',
+            'Aligns actions with intrinsic motivation'
+        ]
+    },
+    9: {
         title: 'Psychoeducation',
         icon: '🧠',
         phase: 'phase2',
@@ -106,7 +117,7 @@ export const JOURNEY_STEPS = {
             'Gain tools for self-regulation'
         ]
     },
-    9: {
+    10: {
         title: 'MLNP',
         icon: '🧬',
         phase: 'phase2',
@@ -117,7 +128,7 @@ export const JOURNEY_STEPS = {
             'Builds sustainable new habits'
         ]
     },
-    10: {
+    11: {
         title: 'Reassess',
         icon: '🔄',
         phase: 'phase2',
@@ -128,7 +139,7 @@ export const JOURNEY_STEPS = {
             'Informs next steps'
         ]
     },
-    11: {
+    12: {
         title: 'Revisit',
         icon: '↩️',
         phase: 'phase2',
@@ -139,7 +150,7 @@ export const JOURNEY_STEPS = {
             'Ensures sustainable change'
         ]
     },
-    12: {
+    13: {
         title: 'The Dream-Spot',
         icon: '💭',
         phase: 'phase3',
@@ -150,7 +161,7 @@ export const JOURNEY_STEPS = {
             'Creates compelling vision'
         ]
     },
-    13: {
+    14: {
         title: 'Values & Beliefs',
         icon: '⚖️',
         phase: 'phase3',
@@ -161,7 +172,7 @@ export const JOURNEY_STEPS = {
             'Creates alignment with authentic self'
         ]
     },
-    14: {
+    15: {
         title: 'Success Traits',
         icon: '⛰️',
         phase: 'phase3',
@@ -172,7 +183,7 @@ export const JOURNEY_STEPS = {
             'Creates success blueprint'
         ]
     },
-    15: {
+    16: {
         title: 'Curiosity, Passion, Purpose',
         icon: '🎯',
         phase: 'phase3',
@@ -183,7 +194,7 @@ export const JOURNEY_STEPS = {
             'Links to what matters most'
         ]
     },
-    16: {
+    17: {
         title: 'Creativity and Flow',
         icon: '⚡',
         phase: 'phase3',
@@ -209,7 +220,7 @@ export function getJourneyProgress(client) {
 
     const completedSteps = client.journeyProgress.completedSteps || [];
     const currentStep = client.journeyProgress.currentStep || 1;
-    const percentComplete = Math.round((completedSteps.length / 16) * 100);
+    const percentComplete = Math.round((completedSteps.length / 17) * 100);
     const currentPhase = JOURNEY_STEPS[currentStep].phase;
 
     return {
