@@ -5,6 +5,9 @@ import { readStore, writeStore } from './storage.js';
 let currentSettings = null;
 
 export async function renderSettings() {
+    const view = $('#settings');
+    if (!view) return;
+
     const store = await readStore();
 
     // Initialize settings if not exists
@@ -37,8 +40,6 @@ export async function renderSettings() {
     }
 
     currentSettings = store.appSettings;
-    const view = $('#settings-view');
-    if (!view) return;
 
     view.innerHTML = `
         <div class="settings-container">
@@ -440,5 +441,3 @@ window.resetToDefaults = function() {
     alert('Settings reset to defaults. Click "Save All Settings" to apply.');
 };
 
-// Initialize on load
-renderSettings();

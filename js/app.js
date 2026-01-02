@@ -4,6 +4,7 @@ import { ensureStore } from './storage.js';
 import { renderDashboard, setupDashboardListeners } from './dashboard.js';
 import { renderReports } from './reports.js';
 import { renderLeads, setupLeadsListeners } from './leads.js';
+import { renderSettings } from './settings.js';
 import { isLoggedIn, getCurrentUser, isAdmin, getAdminMode } from './auth.js';
 import { showLoginScreen, showUserInfo } from './login-ui.js';
 import { renderAdminPanel } from './admin-panel.js';
@@ -118,6 +119,8 @@ function switchRoute(route) {
         renderTraining();
     } else if(route === 'reports') {
         renderReports();
+    } else if(route === 'settings') {
+        renderSettings();
     }
 }
 
